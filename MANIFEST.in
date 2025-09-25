@@ -1,0 +1,11 @@
+include README.md
+include LICENSE
+include requirements.txt
+include favicon.ico
+include *.bat
+include 修复说明*.md
+include 更新说明*.md
+recursive-exclude __pycache__ *
+recursive-exclude *.pyc *
+recursive-exclude test_* *
+recursive-exclude debug_* *
