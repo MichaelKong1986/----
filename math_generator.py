@@ -21,14 +21,40 @@ class MathGenerator:
     def __init__(self, root):
         self.root = root
         self.root.title("小学数学计算题生成器")
-        self.root.geometry("600x700")
-        self.root.resizable(False, False)
+        self.root.geometry("1000x750")
+        self.root.resizable(True, True)
+        
+        # 获取屏幕尺寸并居中窗口
+        screen_width = root.winfo_screenwidth()
+        screen_height = root.winfo_screenheight()
+        x = (screen_width - 1000) // 2
+        y = (screen_height - 750) // 2
+        self.root.geometry(f"1000x750+{x}+{y}")
+        
+        # 设置现代化主题色彩
+        self.colors = {
+            'primary': '#2563eb',      # 蓝色主色调
+            'secondary': '#64748b',    # 灰蓝色
+            'success': '#10b981',      # 绿色
+            'warning': '#f59e0b',      # 橙色
+            'danger': '#ef4444',       # 红色
+            'light': '#f8fafc',        # 浅灰色背景
+            'dark': '#1e293b',         # 深色文字
+            'white': '#ffffff',        # 白色
+            'border': '#e2e8f0'        # 边框色
+        }
         
         # 设置程序图标
         try:
             self.root.iconbitmap("favicon.ico")
         except:
             pass  # 如果图标文件不存在，忽略错误
+        
+        # 配置现代化样式
+        self.setup_styles()
+        
+        # 设置背景色
+        self.root.configure(bg=self.colors['light'])
         
         # 当前生成的题目列表和答案列表
         self.current_questions = []
@@ -44,32 +70,193 @@ class MathGenerator:
         
         self.setup_ui()
     
+    def setup_styles(self):
+        """设置现代化TTK样式"""
+        style = ttk.Style()
+        
+        # 设置主题
+        style.theme_use('clam')
+        
+        # 配置标题样式
+        style.configure('Title.TLabel',
+                       font=('Microsoft YaHei UI', 18, 'bold'),
+                       foreground=self.colors['primary'],
+                       background=self.colors['light'])
+        
+        # 配置现代化按钮样式
+        style.configure('Modern.TButton',
+                       font=('Microsoft YaHei UI', 10),
+                       padding=(20, 10),
+                       relief='flat',
+                       borderwidth=0)
+        
+        style.map('Modern.TButton',
+                 background=[('active', self.colors['primary']),
+                           ('pressed', '#1d4ed8'),
+                           ('!active', self.colors['primary'])],
+                 foreground=[('active', self.colors['white']),
+                           ('pressed', self.colors['white']),
+                           ('!active', self.colors['white'])],
+                 relief=[('pressed', 'flat'),
+                        ('!pressed', 'flat')])
+        
+        # 配置成功按钮样式
+        style.configure('Success.TButton',
+                       font=('Microsoft YaHei UI', 10),
+                       padding=(20, 10),
+                       relief='flat',
+                       borderwidth=0)
+        
+        style.map('Success.TButton',
+                 background=[('active', self.colors['success']),
+                           ('pressed', '#059669'),
+                           ('!active', self.colors['success'])],
+                 foreground=[('active', self.colors['white']),
+                           ('pressed', self.colors['white']),
+                           ('!active', self.colors['white'])],
+                 relief=[('pressed', 'flat'),
+                        ('!pressed', 'flat')])
+        
+        # 配置警告按钮样式
+        style.configure('Warning.TButton',
+                       font=('Microsoft YaHei UI', 10),
+                       padding=(20, 10),
+                       relief='flat',
+                       borderwidth=0)
+        
+        style.map('Warning.TButton',
+                 background=[('active', self.colors['warning']),
+                           ('pressed', '#d97706'),
+                           ('!active', self.colors['warning'])],
+                 foreground=[('active', self.colors['white']),
+                           ('pressed', self.colors['white']),
+                           ('!active', self.colors['white'])],
+                 relief=[('pressed', 'flat'),
+                        ('!pressed', 'flat')])
+        
+        # 配置危险按钮样式
+        style.configure('Danger.TButton',
+                       font=('Microsoft YaHei UI', 10),
+                       padding=(20, 10),
+                       relief='flat',
+                       borderwidth=0)
+        
+        style.map('Danger.TButton',
+                 background=[('active', self.colors['danger']),
+                           ('pressed', '#dc2626'),
+                           ('!active', self.colors['danger'])],
+                 foreground=[('active', self.colors['white']),
+                           ('pressed', self.colors['white']),
+                           ('!active', self.colors['white'])],
+                 relief=[('pressed', 'flat'),
+                        ('!pressed', 'flat')])
+        
+        # 配置现代化LabelFrame样式
+        style.configure('Modern.TLabelframe',
+                       background=self.colors['white'],
+                       borderwidth=1,
+                       relief='solid',
+                       bordercolor=self.colors['border'])
+        
+        style.configure('Modern.TLabelframe.Label',
+                       font=('Microsoft YaHei UI', 11, 'bold'),
+                       foreground=self.colors['dark'],
+                       background=self.colors['white'])
+        
+        # 配置现代化Frame样式
+        style.configure('Modern.TFrame',
+                       background=self.colors['white'],
+                       borderwidth=1,
+                       relief='solid',
+                       bordercolor=self.colors['border'])
+        
+        # 配置标签样式
+        style.configure('Modern.TLabel',
+                       font=('Microsoft YaHei UI', 10),
+                       foreground=self.colors['dark'],
+                       background=self.colors['white'])
+        
+        # 配置单选按钮样式
+        style.configure('Modern.TRadiobutton',
+                       font=('Microsoft YaHei UI', 10),
+                       foreground=self.colors['dark'],
+                       background=self.colors['white'],
+                       focuscolor='none')
+        
+        # 配置复选框样式
+        style.configure('Modern.TCheckbutton',
+                       font=('Microsoft YaHei UI', 10),
+                       foreground=self.colors['dark'],
+                       background=self.colors['white'],
+                       focuscolor='none')
+        
+        # 配置Spinbox样式
+        style.configure('Modern.TSpinbox',
+                       font=('Microsoft YaHei UI', 10),
+                       fieldbackground=self.colors['white'],
+                       borderwidth=1,
+                       relief='solid',
+                       bordercolor=self.colors['border'])
+    
     def setup_ui(self):
         """设置用户界面"""
-        # 主框架
-        main_frame = ttk.Frame(self.root, padding="10")
-        main_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        # 创建主容器，使用Canvas和Scrollbar实现整体滚动
+        container = ttk.Frame(self.root)
+        container.pack(fill=tk.BOTH, expand=True)
         
-        # 标题
-        title_label = ttk.Label(main_frame, text="小学数学计算题生成器", 
-                               font=("Arial", 16, "bold"))
+        # 创建Canvas
+        canvas = tk.Canvas(container, bg=self.colors['light'], highlightthickness=0)
+        scrollbar = ttk.Scrollbar(container, orient=tk.VERTICAL, command=canvas.yview)
+        
+        # 主框架 - 使用现代化样式和更大的内边距
+        main_frame = ttk.Frame(canvas, style='Modern.TFrame', padding="15")
+        
+        # 绑定滚动功能
+        main_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+        
+        # 在Canvas中创建窗口
+        canvas.create_window((0, 0), window=main_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+        
+        # 布局Canvas和Scrollbar
+        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        # 鼠标滚轮滚动支持
+        def _on_mousewheel(event):
+            canvas.yview_scroll(int(-1*(event.delta/120)), "units")
+        canvas.bind_all("<MouseWheel>", _on_mousewheel)
+        
+        # 标题 - 使用现代化标题样式
+        title_label = ttk.Label(main_frame, text="🧮 小学数学计算题生成器", 
+                               style='Title.TLabel')
         title_label.grid(row=0, column=0, columnspan=2, pady=(0, 20))
         
-        # 题型选择 - 移到最上面
-        type_frame = ttk.LabelFrame(main_frame, text="题型选择", padding="10")
-        type_frame.grid(row=1, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
+        # 题型选择 - 现代化样式和更好的间距
+        type_frame = ttk.LabelFrame(main_frame, text="📝 题型选择", 
+                                   style='Modern.TLabelframe', padding="12")
+        type_frame.grid(row=1, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 12))
         
         self.question_type = tk.StringVar(value="oral")
-        ttk.Radiobutton(type_frame, text="口算练习", variable=self.question_type, 
-                       value="oral").grid(row=0, column=0, sticky=tk.W)
-        ttk.Radiobutton(type_frame, text="竖式计算", variable=self.question_type, 
-                       value="vertical").grid(row=0, column=1, sticky=tk.W)
-        ttk.Radiobutton(type_frame, text="脱式计算", variable=self.question_type, 
-                       value="complex").grid(row=0, column=2, sticky=tk.W)
         
-        # 运算类型选择 - 移到第二位
-        operation_frame = ttk.LabelFrame(main_frame, text="运算类型选择", padding="10")
-        operation_frame.grid(row=2, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
+        # 使用现代化单选按钮布局
+        radio_frame = ttk.Frame(type_frame, style='Modern.TFrame')
+        radio_frame.grid(row=0, column=0, sticky=(tk.W, tk.E))
+        
+        ttk.Radiobutton(radio_frame, text="💬 口算练习", variable=self.question_type, 
+                       value="oral", style='Modern.TRadiobutton').grid(row=0, column=0, sticky=tk.W, padx=(0, 30))
+        ttk.Radiobutton(radio_frame, text="📊 竖式计算", variable=self.question_type, 
+                       value="vertical", style='Modern.TRadiobutton').grid(row=0, column=1, sticky=tk.W, padx=(0, 30))
+        ttk.Radiobutton(radio_frame, text="🔢 脱式计算", variable=self.question_type, 
+                       value="complex", style='Modern.TRadiobutton').grid(row=0, column=2, sticky=tk.W)
+        
+        # 运算类型选择 - 现代化样式
+        operation_frame = ttk.LabelFrame(main_frame, text="⚡ 运算类型选择", 
+                                        style='Modern.TLabelframe', padding="12")
+        operation_frame.grid(row=2, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 12))
         
         self.operations = {
             'add': tk.BooleanVar(value=True),
@@ -78,77 +265,141 @@ class MathGenerator:
             'divide': tk.BooleanVar(value=True)
         }
         
-        ttk.Checkbutton(operation_frame, text="加法 (+)", 
-                       variable=self.operations['add']).grid(row=0, column=0, sticky=tk.W)
-        ttk.Checkbutton(operation_frame, text="减法 (-)", 
-                       variable=self.operations['subtract']).grid(row=0, column=1, sticky=tk.W)
-        ttk.Checkbutton(operation_frame, text="乘法 (×)", 
-                       variable=self.operations['multiply']).grid(row=1, column=0, sticky=tk.W)
-        ttk.Checkbutton(operation_frame, text="除法 (÷)", 
-                       variable=self.operations['divide']).grid(row=1, column=1, sticky=tk.W)
+        # 使用网格布局优化运算类型选择
+        op_grid_frame = ttk.Frame(operation_frame, style='Modern.TFrame')
+        op_grid_frame.grid(row=0, column=0, sticky=(tk.W, tk.E))
         
-        # 计算位数设置 - 移到第三位
-        digits_frame = ttk.LabelFrame(main_frame, text="计算位数设置", padding="10")
-        digits_frame.grid(row=3, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
+        ttk.Checkbutton(op_grid_frame, text="➕ 加法 (+)", 
+                       variable=self.operations['add'], 
+                       style='Modern.TCheckbutton').grid(row=0, column=0, sticky=tk.W, padx=(0, 30), pady=(0, 8))
+        ttk.Checkbutton(op_grid_frame, text="➖ 减法 (-)", 
+                       variable=self.operations['subtract'], 
+                       style='Modern.TCheckbutton').grid(row=0, column=1, sticky=tk.W, padx=(0, 30), pady=(0, 8))
+        ttk.Checkbutton(op_grid_frame, text="✖️ 乘法 (×)", 
+                       variable=self.operations['multiply'], 
+                       style='Modern.TCheckbutton').grid(row=1, column=0, sticky=tk.W, padx=(0, 30))
+        ttk.Checkbutton(op_grid_frame, text="➗ 除法 (÷)", 
+                       variable=self.operations['divide'], 
+                       style='Modern.TCheckbutton').grid(row=1, column=1, sticky=tk.W, padx=(0, 30))
         
-        ttk.Label(digits_frame, text="第一个数位数:").grid(row=0, column=0, sticky=tk.W)
-        self.first_digits = ttk.Spinbox(digits_frame, from_=1, to=10, width=10, value=2)
-        self.first_digits.grid(row=0, column=1, padx=(5, 20))
+        # 计算位数设置 - 现代化样式和更好的布局
+        digits_frame = ttk.LabelFrame(main_frame, text="🔧 计算位数设置", 
+                                     style='Modern.TLabelframe', padding="12")
+        digits_frame.grid(row=3, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 12))
         
-        ttk.Label(digits_frame, text="第二个数位数:").grid(row=0, column=2, sticky=tk.W)
-        self.second_digits = ttk.Spinbox(digits_frame, from_=1, to=10, width=10, value=2)
-        self.second_digits.grid(row=0, column=3, padx=(5, 20))
+        # 位数设置网格
+        digits_grid = ttk.Frame(digits_frame, style='Modern.TFrame')
+        digits_grid.grid(row=0, column=0, sticky=(tk.W, tk.E))
         
-        ttk.Label(digits_frame, text="第三个数位数:").grid(row=0, column=4, sticky=tk.W)
-        self.third_digits = ttk.Spinbox(digits_frame, from_=1, to=10, width=10, value=2)
-        self.third_digits.grid(row=0, column=5, padx=(5, 0))
+        ttk.Label(digits_grid, text="第一个数位数:", style='Modern.TLabel').grid(row=0, column=0, sticky=tk.W, pady=(0, 8))
+        self.first_digits = ttk.Spinbox(digits_grid, from_=1, to=10, width=10, value=2, 
+                                       style='Modern.TSpinbox')
+        self.first_digits.grid(row=0, column=1, padx=(8, 20), pady=(0, 8))
+        
+        ttk.Label(digits_grid, text="第二个数位数:", style='Modern.TLabel').grid(row=0, column=2, sticky=tk.W, pady=(0, 8))
+        self.second_digits = ttk.Spinbox(digits_grid, from_=1, to=10, width=10, value=2, 
+                                        style='Modern.TSpinbox')
+        self.second_digits.grid(row=0, column=3, padx=(8, 20), pady=(0, 8))
+        
+        ttk.Label(digits_grid, text="第三个数位数:", style='Modern.TLabel').grid(row=0, column=4, sticky=tk.W, pady=(0, 8))
+        self.third_digits = ttk.Spinbox(digits_grid, from_=1, to=10, width=10, value=2, 
+                                       style='Modern.TSpinbox')
+        self.third_digits.grid(row=0, column=5, padx=(8, 0), pady=(0, 8))
         
         # 除法特殊选项
         self.divisible_only = tk.BooleanVar(value=True)
-        ttk.Checkbutton(digits_frame, text="除法结果必须为整数", 
-                       variable=self.divisible_only).grid(row=1, column=0, columnspan=6, sticky=tk.W, pady=(10, 0))
+        ttk.Checkbutton(digits_frame, text="🎯 除法结果必须为整数", 
+                       variable=self.divisible_only, 
+                       style='Modern.TCheckbutton').grid(row=1, column=0, sticky=tk.W, pady=(10, 0))
         
-        # 题目数量设置 - 移到第四位
-        count_frame = ttk.LabelFrame(main_frame, text="题目数量", padding="10")
-        count_frame.grid(row=4, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
+        # 题目数量设置 - 现代化样式
+        count_frame = ttk.LabelFrame(main_frame, text="📊 题目数量", 
+                                    style='Modern.TLabelframe', padding="12")
+        count_frame.grid(row=4, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 12))
         
-        ttk.Label(count_frame, text="生成题目数量:").grid(row=0, column=0, sticky=tk.W)
-        self.question_count = ttk.Spinbox(count_frame, from_=1, to=100, width=10, value=20)
-        self.question_count.grid(row=0, column=1, padx=(5, 0))
+        count_grid = ttk.Frame(count_frame, style='Modern.TFrame')
+        count_grid.grid(row=0, column=0, sticky=tk.W)
         
-        # 按钮区域
-        button_frame = ttk.Frame(main_frame)
-        button_frame.grid(row=5, column=0, columnspan=2, pady=(20, 0))
+        ttk.Label(count_grid, text="生成题目数量:", style='Modern.TLabel').grid(row=0, column=0, sticky=tk.W)
+        self.question_count = ttk.Spinbox(count_grid, from_=1, to=100, width=10, value=20, 
+                                         style='Modern.TSpinbox')
+        self.question_count.grid(row=0, column=1, padx=(8, 0))
         
-        ttk.Button(button_frame, text="生成题目", 
-                  command=self.generate_questions).grid(row=0, column=0, padx=(0, 10))
-        ttk.Button(button_frame, text="添加到题库", 
-                  command=self.add_to_question_bank).grid(row=0, column=1, padx=(0, 10))
-        ttk.Button(button_frame, text="预览题目", 
-                  command=self.preview_questions).grid(row=0, column=2, padx=(0, 10))
-        ttk.Button(button_frame, text="清空题库", 
-                  command=self.clear_question_bank).grid(row=1, column=0, padx=(0, 10), pady=(5, 0))
-        ttk.Button(button_frame, text="导出PDF题目及答案", 
-                  command=self.export_pdf).grid(row=1, column=1, padx=(0, 10), pady=(5, 0))
+        # 按钮区域 - 现代化按钮样式和更好的布局，确保按钮可见
+        button_frame = ttk.Frame(main_frame, style='Modern.TFrame')
+        button_frame.grid(row=5, column=0, columnspan=2, pady=(12, 12), sticky=(tk.W, tk.E))
         
-        # 预览区域
-        preview_frame = ttk.LabelFrame(main_frame, text="题目预览", padding="10")
-        preview_frame.grid(row=6, column=0, columnspan=2, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(20, 0))
+        # 第一行按钮
+        button_row1 = ttk.Frame(button_frame, style='Modern.TFrame')
+        button_row1.grid(row=0, column=0, pady=(0, 10))
         
-        # 创建滚动文本框
-        self.preview_text = tk.Text(preview_frame, height=15, width=70, wrap=tk.WORD)
-        scrollbar = ttk.Scrollbar(preview_frame, orient=tk.VERTICAL, command=self.preview_text.yview)
-        self.preview_text.configure(yscrollcommand=scrollbar.set)
+        ttk.Button(button_row1, text="🎲 生成题目", 
+                  command=self.generate_questions, 
+                  style='Modern.TButton', width=15).grid(row=0, column=0, padx=(0, 10))
+        ttk.Button(button_row1, text="📚 添加到题库", 
+                  command=self.add_to_question_bank, 
+                  style='Success.TButton', width=15).grid(row=0, column=1, padx=(0, 10))
+        ttk.Button(button_row1, text="👀 预览题目", 
+                  command=self.preview_questions, 
+                  style='Modern.TButton', width=15).grid(row=0, column=2)
+        
+        # 第二行按钮
+        button_row2 = ttk.Frame(button_frame, style='Modern.TFrame')
+        button_row2.grid(row=1, column=0)
+        
+        ttk.Button(button_row2, text="🗑️ 清空题库", 
+                  command=self.clear_question_bank, 
+                  style='Danger.TButton', width=15).grid(row=0, column=0, padx=(0, 10))
+        ttk.Button(button_row2, text="📄 导出PDF题目及答案", 
+                  command=self.export_pdf, 
+                  style='Warning.TButton', width=25).grid(row=0, column=1)
+        
+        # 预览区域 - 现代化样式，合理高度
+        preview_frame = ttk.LabelFrame(main_frame, text="📋 题目预览", 
+                                      style='Modern.TLabelframe', padding="10")
+        preview_frame.grid(row=6, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
+        
+        # 创建现代化滚动文本框
+        text_frame = ttk.Frame(preview_frame, style='Modern.TFrame')
+        text_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        
+        self.preview_text = tk.Text(text_frame, height=12, width=90, wrap=tk.WORD,
+                                   font=('Microsoft YaHei UI', 9),
+                                   bg=self.colors['white'],
+                                   fg=self.colors['dark'],
+                                   selectbackground=self.colors['primary'],
+                                   selectforeground=self.colors['white'],
+                                   borderwidth=1,
+                                   relief='solid',
+                                   highlightthickness=0,
+                                   padx=12,
+                                   pady=12)
+        
+        preview_scrollbar = ttk.Scrollbar(text_frame, orient=tk.VERTICAL, command=self.preview_text.yview)
+        self.preview_text.configure(yscrollcommand=preview_scrollbar.set)
         
         self.preview_text.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
-        scrollbar.grid(row=0, column=1, sticky=(tk.N, tk.S))
+        preview_scrollbar.grid(row=0, column=1, sticky=(tk.N, tk.S))
         
-        # 配置网格权重
+        # 配置网格权重 - 响应式布局
         main_frame.columnconfigure(0, weight=1)
-        main_frame.rowconfigure(6, weight=1)
         preview_frame.columnconfigure(0, weight=1)
-        preview_frame.rowconfigure(0, weight=1)
-    
+        text_frame.columnconfigure(0, weight=1)
+        
+        # 为各个frame配置列权重
+        type_frame.columnconfigure(0, weight=1)
+        operation_frame.columnconfigure(0, weight=1)
+        digits_frame.columnconfigure(0, weight=1)
+        count_frame.columnconfigure(0, weight=1)
+        button_frame.columnconfigure(0, weight=1)
+        
+        radio_frame.columnconfigure(0, weight=1)
+        radio_frame.columnconfigure(1, weight=1)
+        radio_frame.columnconfigure(2, weight=1)
+        
+        op_grid_frame.columnconfigure(0, weight=1)
+        op_grid_frame.columnconfigure(1, weight=1)
+
     def generate_number(self, digits):
         """生成指定位数的随机数"""
         digits = max(1, min(10, digits))  # 限制在1-10位之间
@@ -198,6 +449,7 @@ class MathGenerator:
             answer = num1 + num2
         
         return question, answer    
+    
     def generate_complex_question(self):
         """生成脱式计算题目"""
         operations = ['+', '-', '×', '÷']
